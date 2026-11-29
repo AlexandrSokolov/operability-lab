@@ -1,0 +1,9 @@
+# Provisioning: Grafana creates this data source at startup, no manual setup in the UI.
+apiVersion: 1
+datasources:
+  - name: Prometheus
+    type: prometheus
+    access: proxy
+    # Inside the compose network Grafana reaches Prometheus by its service name.
+    url: http://prometheus:9090
+    isDefault: true

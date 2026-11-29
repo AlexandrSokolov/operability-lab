@@ -1,0 +1,20 @@
+# Debug override for order-service, merged on top of docker-compose.yml by service name.
+# Never use in production: JDWP gives full remote control over the JVM.
+# One file per service, always port 5005: one IntelliJ "Remote JVM Debug" config (localhost:5005) fits every service.
+#
+# Inspect the merged config (starts nothing):
+#   docker compose -f docker-compose.yml -f infrastructure/compose/debug.order-service.yml config
+# Start with debugging:
+#   docker compose -f docker-compose.yml -f infrastructure/compose/debug.order-service.yml up -d
+# Check the agent is listening (expect "Listening for transport dt_socket at address: 5005"):
+#   docker compose logs order-service | grep -E "JAVA_TOOL_OPTIONS|dt_socket"
+# Back to normal (recreates the container without the agent):
+#   docker compose up -d
+services:
+  order-service:
+    environment:
+      # Replaces the base value entirely, so the base options are repeated via the same .env variable.
+      JAVA_TOOL_OPTIONS: "-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5005"
+    ports:
+      # Added to the base ports (lists are merged, not replaced).
+      - "5005:5005"

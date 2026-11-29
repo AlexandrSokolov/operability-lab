@@ -1,0 +1,17 @@
+# Actuator: what the runtime sees from outside (health probes for the container, metrics for Prometheus).
+# /actuator/prometheus exists because micrometer-registry-prometheus is on the classpath (see pom.xml);
+# here it is only opened over HTTP.
+management:
+  endpoints:
+    web:
+      exposure:
+        # Only what is needed; everything else stays closed (env, heapdump etc. leak secrets).
+        include: health, metrics, prometheus
+  endpoint:
+    health:
+      probes:
+        # /actuator/health/liveness and /readiness: separate "process alive" from "ready for work".
+        # Auto-enabled on Kubernetes only; explicit here for Docker.
+        enabled: true
+      # Local demo: show components. In production: when-authorized.
+      show-details: always

@@ -1,0 +1,11 @@
+spring:
+  application:
+    name: order-service
+
+  config:
+    import:
+      # Actuator: health probes, metrics for Prometheus. Reusable as is in other services.
+      - classpath:settings/actuator.yaml
+
+server:
+  port: ${SERVER_PORT}

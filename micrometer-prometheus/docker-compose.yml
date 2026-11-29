@@ -1,0 +1,52 @@
+# Case micrometer-prometheus: order-service exposes metrics, Prometheus pulls them, Grafana shows them.
+# All values come from .env (images, ports, memory); this file only wires the containers together.
+
+# Shared healthcheck timing, reused via <<: *http-healthcheck.
+x-http-healthcheck: &http-healthcheck
+  interval: 10s
+  timeout: 3s
+  retries: 3
+  start_period: 30s
+
+services:
+
+  order-service:
+    # Image built from the service's Dockerfile; the jar must be built on the host first (./mvnw package).
+    build: ./services/order-service
+    container_name: order-service
+    environment:
+      SERVER_PORT: 8080
+    ports:
+      - "${ORDER_HOST_PORT}:8080"
+    volumes:
+      # Shared HTTP check script (see infrastructure/docker/http-check.sh).
+      - ./infrastructure/docker/http-check.sh:/usr/local/bin/http-check.sh:ro
+    # Runs inside the container. The image has no curl/wget: the script opens the TCP connection with bash.
+    healthcheck:
+      <<: *http-healthcheck
+      test: ["CMD", "bash", "/usr/local/bin/http-check.sh", "/actuator/health/readiness"]
+
+  prometheus:
+    image: ${PROMETHEUS_IMAGE}
+    container_name: prometheus
+    depends_on:
+      - order-service
+    volumes:
+      # Mounted at the image's default config path, so no command override is needed.
+      - ./infrastructure/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    ports:
+      - "${PROMETHEUS_HOST_PORT}:9090"
+
+  grafana:
+    image: ${GRAFANA_IMAGE}
+    container_name: grafana
+    depends_on:
+      - prometheus
+    environment:
+      # Local demo only: no login screen, everyone is admin. Never in production.
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes:
+      - ./infrastructure/grafana/provisioning:/etc/grafana/provisioning:ro
+    ports:
+      - "${GRAFANA_HOST_PORT}:3000"
