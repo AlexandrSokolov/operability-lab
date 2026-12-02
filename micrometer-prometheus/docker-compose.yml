@@ -12,7 +12,10 @@ services:
 
   order-service:
     # Image built from the service's Dockerfile; the jar must be built on the host first (./mvnw package).
-    build: ./services/order-service
+    build:
+      context: ./services/order-service
+      args:
+        JAVA_VERSION: 25.0.5.1_2   # pinned temporarily (slow internet); normally 25
     container_name: order-service
     environment:
       SERVER_PORT: 8080

@@ -12,6 +12,12 @@ All commands from the case folder (`micrometer-prometheus/`).
 docker compose up -d --build
 ```
 
+Start everything:
+```bash
+# 2. Build the image and start everything
+docker compose up -d --build
+```
+
 
 
 ## Check
